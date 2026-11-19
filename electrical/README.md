@@ -12,6 +12,7 @@
   - [ESC V2](#esc-v2)
     - [Layer Stack up](#layer-stack-up)
     - [Resolving ESC V1 Issues in ESC V2](#resolving-esc-v1-issues-in-esc-v2)
+    - [MT6701 Breakout Board Upgrades!](#mt6701-breakout-board-upgrades)
 
 # Summary of Directories
 [ESC V0 Falstad Schematics](/electrical/ESC%20V0%20Falstad%20Schematics): stores the breadboard circuits I simulated on Falstad.com and then built 
@@ -141,7 +142,8 @@ My motor controller uses:
     So, I tried a 2 stage-implementation of my solution. The vertical switch would be closed, and the horizontal one would be open. Stage one has an Op-Amp with unity gain to act as a buffer (switch open in the circuit) so I drew negligible current from the voltage divider (which brought down the voltage to a ratio I hoped to keep constant). Stage 2 compared the output of the buffer to a potentiometer, which I would use to adjust the setpoint voltage.
     <img src="README_images/555_Timer_Ideas/falstad_subcircuit_boostConverterBadFeedbackLoop.png" alt="model of my boost converter with my 2 stage op-amp for feedback idea in falstad" height="500">
     <br>
-    However, it had many problems. Falstad showed that the circuit didn’t work as I predicted: adjustments would often change the 555 switching duty cycle and switching frequency. I spent multiple days attempting to solve this problem, but I realized if I continued, my project’s pacing would be slow. The time I spent on designing motor cases reminded me that I needed to get a prototype soon, and fail fast. So I decided to buy the converters online, and book this sub-project for a future investigation.
+    However, it had many problems- my intuition wasn't correct.
+    Falstad showed that the circuit didn’t work as I predicted: adjustments would often change the 555 switching duty cycle and switching frequency. If I want to design one, I needed to designed it more rigoruously using math. So, I decided to buy the converters online, and book this sub-project for a future investigation.
 </details>
 <!--=========================== COLLAPSIBE SECTION ===========================-->
 <!--=========================== COLLAPSIBE SECTION ===========================-->
@@ -263,12 +265,12 @@ $\color{cyan}\text{Deck1 stack up: Logic}$
 1. L1: Logic circuits and Sensitive Circuitry
    -TPS54302 Buck Converter for 12V to 3.3V
    - ESP32-S3 Chip with Cleared surrounding for antenna
-   - Reset Button to reset ESP32=S3
+   - Reset Button to reset ESP32-S3
    - Spark Max MODE button
    - Spark Max DEBUG LEDs
    - USBC Female port (for ESP32-s3 flashing)
    - Ground Copper Pour
-2. L2: Ground Plane + USB2.0 Differential Signal
+2. L2: Ground Plane + USB2.0 Coplanar Differential Signal
 3. L3: Ground Plane
 4. L4: Miscellaneous Components
    - Screw terminals For I2C and IOMUX high speed SPI pins
@@ -283,25 +285,24 @@ $\color{cyan}\text{Deck1 stack up: Logic}$
 
 $\color{cyan}\text{Deck2 stack up: Power and Current}$
 1. L1: High power circuitry
-   - CSA with Current sense resistors
-   - Half bridge MOSFET for 3 half-bridges
+   -  CSA with Current sense resistors
+   -  Half bridge MOSFET for 3 half-bridges
    -  snubber circuits
    -  TVS protection diodes
    -  power decoupling capacitors
    -  Boost Converter half bridge and inductor
-   -  (Motor) Bus voltage Copper Pour
+   -  (Motor) 30V Bus voltage copper pour
 2. L2: Ground Plane
 3. L3: Ground Plane
 4. L4: Sensitive Low Power Circuitry
    - MOSFET Gate drivers (UCC27714DR) 
+     - Bootstrap diodes and capacitors
    - LM5122 Boost Converter IC 
+   - 3.3V Linear Dropout regulators
+   - Microcontroller half-bridge signal routing
    - Ground Copper Pour
 <img src="README_images/ESC_v2/deck2_top.png" alt="Deck1 PCB L1" height="500">
 <img src="README_images/ESC_v2/deck2_bottom.png" alt="Deck1 PCB L4" height="500">
-  
-Because this is a new order, it's also an opportunity to add more features.
-1. No Split Ground Plane: in v1, L2 has a signal ground, while L3 had a power ground, both of which I shorted with a single jumper wire out of fear for contaminating signal current with return current.
-     - In V2, I learned to stitch both ground planes together with vias so that signal return current doesn't cross high power motor current, and I'm testing it out here.
   
 ### Resolving ESC V1 Issues in ESC V2
 <details>
@@ -324,8 +325,33 @@ Because this is a new order, it's also an opportunity to add more features.
 </ol>
 </details>
 
-Changelog:
-- using DFMs
-- USB differential pair
-- equal length tuning
-- same ground and lots of suture vias
+Other things I tried out in V2
+1. No Split Ground Plane: in v1, L2 has a signal ground, while L3 had a power ground, both of which I shorted with a single jumper wire out of fear for contaminating signal current with return current.
+     - In V2, I learned to stitch both ground planes together with vias so that signal return current doesn't cross high power motor current, and I'm testing it out here.
+  
+2. DFM Check- I checked my PCB layout using JLCPCB's Design for Manufacturing (DFM) in V2, avoiding thin and weak solder mask bridges, tiny through holes technology (THT) holes, traces too close to exposed pads, and more
+3. USB differential pair - I was making USB2.0 adapters concurrently when designing the PCB, so I learned a lot about:
+   1. routing differential pair
+   2. why equal length matching help but isn't always strictly necessary
+   3. how and why faster signal rise times (and there) require tight differential pair length tolerances.
+   4.  Keeping signal traces adjacent to ground traces and planes, as well as thinking about displacement and return currents to allow USB 2.0 speeds.
+4. Using ESP32-S3 WROOM Chip instead of a development board
+5. Special QR Codes to this project's README.md page and another high tech link :>
+6. Pin towers - Using pin headers with corresponding adjacent ground Pin headers to send signals between boards.
+These are the 3D models of my CAD!
+<img src="README_images/ESC_v2/deck12_top_3d.png" alt="Deck1 PCB L1" height="500">
+<img src="README_images/ESC_v2/deck1_btm_3d.png" alt="Deck1 PCB L1" height="300">
+<img src="README_images/ESC_v2/deck2_btm_3d.png" alt="Deck1 PCB L1" height="300">
+
+### MT6701 Breakout Board Upgrades!
+I also created breakout boards so I can transition from using the AS56000 encoders to the MT6701 encoder, which allows for faster polling via SPI in addition to I2C.
+
+<img src="README_images/ESC_v2/mt6701_btm.png" alt="Deck1 PCB L1" height="200">
+<img src="README_images/ESC_v2/mt6701_top.png" alt="Deck1 PCB L1" height="200">
+<img src="README_images/ESC_v2/mt6701_3d.png" alt="Deck1 PCB L1" height="200">
+
+
+After ordering the boards, I ordered them on JLCPCB and their corresponding parts, totaling to under $80 total. They will soon be soldered with components!
+
+To be continued...
+Last Edited 11/19/2026
