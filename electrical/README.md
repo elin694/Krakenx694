@@ -340,14 +340,12 @@ Other things I tried out in V2
 6. Pin towers - Using pin headers with corresponding adjacent ground Pin headers to send signals between boards.
 These are the 3D models of my CAD!
 <img src="README_images/ESC_v2/deck12_top_3d.png" alt="Deck1 PCB L1" height="500">
-<img src="README_images/ESC_v2/deck1_btm_3d.png" alt="Deck1 PCB L1" height="300">
-<img src="README_images/ESC_v2/deck2_btm_3d.png" alt="Deck1 PCB L1" height="300">
+<img src="README_images/ESC_v2/deck1_btm_3d.png" alt="Deck1 PCB L1" height="300"> <img src="README_images/ESC_v2/deck2_btm_3d.png" alt="Deck1 PCB L1" height="300">
 
 ### MT6701 Breakout Board Upgrades!
 I also created breakout boards so I can transition from using the AS56000 encoders to the MT6701 encoder, which allows for faster polling via SPI in addition to I2C.
 
-<img src="README_images/ESC_v2/mt6701_btm.png" alt="Deck1 PCB L1" height="200">
-<img src="README_images/ESC_v2/mt6701_top.png" alt="Deck1 PCB L1" height="200">
+<img src="README_images/ESC_v2/mt6701_btm.png" alt="Deck1 PCB L1" height="200"> <img src="README_images/ESC_v2/mt6701_top.png" alt="Deck1 PCB L1" height="200">
 <img src="README_images/ESC_v2/mt6701_3d.png" alt="Deck1 PCB L1" height="200">
 
 
