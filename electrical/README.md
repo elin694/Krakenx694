@@ -1,5 +1,8 @@
-# Table of Contents
-- [Table of Contents](#table-of-contents)
+<!--=========================== COLLAPSIBE SECTION ===========================-->
+<!--=========================== COLLAPSIBE SECTION ===========================-->
+<details>
+   <summary> <h1><strong> Table of Contents</strong></h1> </summary>
+
 - [Summary of Directories](#summary-of-directories)
 - [Resources Used](#resources-used)
 - [Introduction](#introduction)
@@ -7,12 +10,18 @@
 - [Designing the Electronic Speed Controller(s)](#designing-the-electronic-speed-controllers)
   - [ESC V0 (A Breadboard Prototype)](#esc-v0-a-breadboard-prototype)
   - [ESC V1](#esc-v1)
-  - [First Time Designing with EasyEDA](#first-time-designing-with-easyeda)
-    - [Issues with ESC\_V1](#issues-with-esc_v1)
+    - [First Time Designing with EasyEDA](#first-time-designing-with-easyeda)
+    - [Features: Component Selection](#features-component-selection)
+    - [Features: Component Placement Priorities Ranked](#features-component-placement-priorities-ranked)
+    - [Features: Issues with ESC\_V1](#features-issues-with-esc_v1)
   - [ESC V2](#esc-v2)
-    - [Layer Stack up](#layer-stack-up)
-    - [Resolving ESC V1 Issues in ESC V2](#resolving-esc-v1-issues-in-esc-v2)
+    - [Features: Layer Stack up](#features-layer-stack-up)
+    - [Features: Resolving ESC V1 Issues in ESC V2](#features-resolving-esc-v1-issues-in-esc-v2)
     - [MT6701 Breakout Board Upgrades!](#mt6701-breakout-board-upgrades)
+    
+</details>
+<!--=========================== COLLAPSIBE SECTION ===========================-->
+<!--=========================== COLLAPSIBE SECTION ===========================-->
 
 # Summary of Directories
 [ESC V0 Falstad Schematics](/electrical/ESC%20V0%20Falstad%20Schematics): stores the breadboard circuits I simulated on Falstad.com and then built 
@@ -54,9 +63,13 @@ I started by finding values to represent each motor coil in a circuit.
 First, I measured the resistance for each winding of my motor using the ohmmeter on my MM450.  
 <img src="README_images/CharacterizingAssembledMotor/gsheets_phaseResistances.png" alt="Phase resistance calculations " height="300">
 
-Next, I estimated my motor phase inductances. I felt it would be necessary to determine my switching speed, as if the time constant of my winding was even close to the on or off period of my high-side motor switching, I would not be able to maintain or build analog phase currents.
+Next, I estimated my motor phase inductances, as the time constant of my windings affected how fast I could switch my MOSFETs (and run PWM). If the motor phase time constant was much smaller than my MOSFET switching speed, I couldn't maintain steady phase currents.
 
-Since I didn't have an LCR meter, I researched ways to measure inductances without one. Here was my solution:
+<details>
+<summary>
+</summary>
+</details>
+Without an LCR meter, I researched other ways to measure inductances. Here was my solution:
 <!-- consider usingng footnotes to cite osurces -->
 1.  Design a voltage controlled current source and class A amplifier using 2N222 BJT transistors
 2. input a pseudo-sinusoidal wave form using ESP32's Digital to Analog Converter at the highest frequency possible.
@@ -65,6 +78,7 @@ Since I didn't have an LCR meter, I researched ways to measure inductances witho
 4. repeat, but measure the current this time
 5. calculate impedance, and use it to determine the inductor's reactance (since the phase resistances were already known)
  <!-- Aaron’s Damer transistors playlist, as well as the node-analysis methods from 6.002 lectures by Anant Agarwhal.   -->
+
 This was the circuit schematic for my voltage AC-source.  
 
 <img src="README_images/ESC_v0_falstad/falstad_winding_inductrance_test_with_darlington_amplifier.png" alt="my darlington amplifier circuit on Falstad.com" height="400">
@@ -72,6 +86,9 @@ This was the circuit schematic for my voltage AC-source.
 <img src="README_images/CharacterizingAssembledMotor/LR_circuit_derivation.png" alt="Solving for inductances in LR circuit " height="300"><img src="README_images/CharacterizingAssembledMotor/bjt_voltage_amplifier_calculations.png" alt="Solving for DC biasing resistors for a darlington voltage amplification circuit" height="300">
 
 <img src="README_images/CharacterizingAssembledMotor/gsheets_phaseInductances.png" alt="Phase inductance calculations done on google sheets" height="200">
+
+
+
 
 Finally, I modeled my motor phases using these values in a Falstad sub-circuit, and then on my breadboard.
 
@@ -94,6 +111,24 @@ Using ChatGPT as a calculator, I this would leave my motor at 57℃ in 3 minutes
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Designing the Electronic Speed Controller(s)
 ## ESC V0 (A Breadboard Prototype)
 This my final breadboard prototype circuit schematic. The main difference between this and my intended PCB design are the bootstrap circuits for my high-side MOSFET, which acted in place of MOSFET gate drivers. I built this circuit, ran it, and reached motor speeds of 800+rpm using 6-step commutation. 
@@ -107,20 +142,15 @@ This my final breadboard prototype circuit schematic. The main difference betwee
 <!-- img 0140 -->
 
 
+<br>
+<br>
+<br>
+<br>
+
 ## ESC V1
 <img src="README_images/ESC_v1/motor_controller_blockDiagram.png" alt="Almost finished block diagram of my motor " height="500">
 
-My motor controller uses:
-- 3 half-bridge configuration, one half-bridge for each phase
-  - I scrapped parts from FRC motor controllers (specifically Spark maxes), to salvage PSMN1R0-30YLD enhancement-mode MOSFETs 
-- Shunt current sense resistors in-line with motor phases paired with current sense amplifiers (CSAs) for current feedback 
-  - Kirchhoff's Current Law will determine the current in the third phase
-- A power bus derived from the output of my buck-boost converter, converting 12V battery input and producing 24V
-- A buck-converter supplying 5V voltage, which connected to Vin of my ESP-32 development board.
-  - The onboard Low Dropout Regulator (LDO) will convert 5V to 3.3V
-  - 3.3V is used for I2C and sensor operation and potentiometer for analog signal to esp32 pins
-- the input of a AS5600 magnetic encoder communicating through I2C. 
-- PTC resettable fuses capable of carrying 700mA each before tripping
+
 
 <!--=========================== COLLAPSIBE SECTION ===========================-->
 <!--=========================== COLLAPSIBE SECTION ===========================-->
@@ -151,7 +181,7 @@ My motor controller uses:
 
 
 
-## First Time Designing with EasyEDA
+### First Time Designing with EasyEDA
 <!-- From watching motor control algorithms, such as Field-Oriented Control (FOC) by Texas Instruments and also Janteen Lee’s series on FOC,  -->
 <!-- While most modern BLDC motors run with 20kHz PWM frequency, I chose to use 16kHz because: 1) it was barely within my audio hearing range, and 2) I wanted to use ESP32’s ADC to read the measurements. For my first PCB, I’ve decided to sample with the ADC at 16kHz as well, so that I my measurements are always timed with the gate switching Using 16kHz allows me to attempt higher sampling frequencies in the future, such as 64kHz across 2 channels, totaling to 128kHz, which was about the limit of Espressif’s recommended ESP32 ADC reading speed. -->
 
@@ -164,14 +194,13 @@ Watching a lot of PCB advice layout tutorials really scared me into thinking tha
 5. Use the ESP32_Development kit
 6. Use COTS Buck and Boost Converter
 7. Use protection devices like Transient Voltage Suppressor (TVS) Diodes, snubber circuits, and fuses where possible.
-8. Use the Nexperia's psmn1r0-30yld N-channel enhancement MOSFET that I scavenged from Spark maxes, because it would show that I knew what the scrapped component is used for.
 
  I have settled on a preferred component placement to minimize inductance and cross-talk across signals on my PCB. Below are the footprints as well as a 3D-model rendition of my current part placement.  
 <img src="README_images/ESC_v1/v1_first_componentLayout.png" alt="Image of my component layout in EasyEDA" height="550"> <img src="README_images/ESC_v1/v1_first_componentLayout_3D.png" alt="Image of the 3D view of my component layout in EasyEDA" height="350">
 
 This layout was my first idea of a layout. Some might call me a genius for this one.
 
-Three seconds into wiring routing my traces, I realized <!-- after placing 100% of the compoennets t -->my CSA outputs were 1.5", all while being surrounded by EMI-emitting switching components. It was the equivalent of routing the trace through a war zone. I had to redo my layout and prioritize the trace, ending up with this new layout below:
+Three seconds into wiring routing my traces, I realized <!-- after placing 100% of the compoennets t -->my CSA output traces were 1.5", all while being surrounded by EMI-emitting switching components. It was the equivalent of routing the trace through a war zone. I had to redo my layout and prioritize the analog signal, ending up with this new layout below:
 
 
 <!-- IMAGES   -->
@@ -186,20 +215,41 @@ I chose to use JLCPCB's JLCO4161H-3313 stack-up, because the prepreg between lay
 Using a soldering iron, at 250°C, I soldered all components except for the TVS2200DRVR, the surge protection diodes, came in a 6-pin WSON (DRV) footprint (2mm x 2mm), which was imposible ot solder with the soldering iron. I had to purchase a hot air rework station to solder it. 
 
 When I was conducting preliminary tests with voltmeters, I realized I made a mistake on my schematic. The 11.5V net, which I used as the gate driver MOSFET gate drive voltage, was mistakenly connected to the output of the buck converter, meaning the voltage at my ESP32 development board Vin pin was 11.5V, near the upper limit of the LDO's maximum ratings. 
+Luckily, I had spammed a lot of 0Ω jumper resistors, so I was able to disconnect nets and rewire them with 18AWG wires. The final version is also shown below.
 
+<img src="README_images/ESC_v1/buck_producing_not_5v.png" alt="Image of my V1 ESC showing  that the output of the buck converter connects to the 11.5V net instad of the 5V net. " height="400"><img src="README_images/ESC_v1/pcb_v1_3d.png" alt="Wiring Diagram to correct the wiring mistake" height="300">
+<img src="README_images/ESC_v1/esc_v1_assembled.png" alt="Completely assembled ESC V1" height="600">
 
-<img src="README_images/ESC_v1/buck_producing_not_5v.png" alt="Image of my V1 ESC showing  that the output of the buck converter connects to the 11.5V net instad of the 5V net. " height="400">
+### Features: Component Selection
+My motor controller uses:
+1. MOSFETs: 3 half-bridge configuration, one half-bridge for each phase
+    1.  I scrapped parts from FRC motor controllers (specifically Spark maxes), to salvage PSMN1R0-30YLD enhancement-mode MOSFETs. It felt amazing to use something from a commercial product in my design
+    2.  typical Arduino kit LEDs to help with debugging and visualizing phase activation
+    3.  2 or three Decoupling Capacitors (1uF) per each phase that between the power bus and ground to supply instant current
+    4.  Gate Driver (UCC27714DRs) that would quickly charge gate capacitances to achieve sharp nanosecond MOSFET turn on/off times
+        1.  I used the TI's application note's recommended diodes for its low junction capacitance (which meant quicker bootstrap capacitor charge times when the diodes transition from a forward to reverse voltage states).
+2. MOSFET Protection: Since these MOSFETs had a maximum drain-source voltage of 30V, and the motor windings were inductors that could produce voltage transients when the MOSFETs turned off, I added RC snubber circuits to protect each MOSFET. As a second layer of protection, a Transient Voltage Suppressor (TVS) Diodes -the TVS2200DRVR-- were placed parallel to the snubber, and clamped the drain-source voltage at 30V. However. its reverse standoff voltage (Vrwm) was 22V, therefore limiting my power bus to 22V.
+   1. Without a high resolution and bandwidth oscilloscope, I couldn't empirically determine the inductance of my PCB that I'm designing, so I used Chat-GPT to guess the resistance and capacitance values to use. I erred on the side of caution, and use a larger capacitance (so it can hold more charge from inductive kickback per increase in voltage) and an arbitrarily big resistance (so more of the inductor's current is converted to heat)
 
-Luckily, I had spammed a lot of 0Ω jumper resistors, so I was able to disconnect nets and rewire them with 18AWG wires, as shown below.
+3. Current Detection Circuit: Shunt current sense resistors in-line with motor phases paired with current sense amplifiers (CSAs) for current feedback. I chose the INA240A2 CSA for TI's brand name, detailed data sheet, and awesome video and paper documentation.
+   1. Kirchhoff's Current Law will determine the current in the third phase
+4. An off-the-shelf buck-boost converter, converting 12V battery to 22V output, adjustable by a trim-potentiometer
+5. An off the shelf buck-converter (the LM2596) supplying 5V
+    - The onboard Low Dropout Regulator (LDO) converted 5V to 3.3V for my ESP32, its I2C and AS5600 encoder operation, and potentiometer for analog signal to Gate Drivers.
+6. 2 paralleled PTC resettable fuses on the power bus, capable of carrying 700mA each before tripping, for overcurrent protection
 
-<img src="README_images/ESC_v1/pcb_v1_3d.png" alt="Wiring Diagram to correct the wiring mistake" height="400">
+### Features: Component Placement Priorities Ranked
+1. TVS Diodes closest to MOSFET Drain and source: I learned that the oxide layer that formed the gate capacitance in some MOSFETs were extremely delicate, so the protection circuitry had to be extremely close to minimizes the response time to transients
+2. snubber circuits close to MOSFET Drain and Source
+3. Half-bridge decoupling capacitor as close as possible to the high-side MOSFET Drain: Reduces trace inductance from MOSFET to power bus, reducing switching noise that enters the bus from the MOSFET
+4. Analog output of the CSA continuously flanked by ground traces ground plane and: Gives low impedance copper for return current of signals, as well as removes noise
+5. Phases can easily be identified, and comes in groups.
 
-
-### Issues with ESC_V1
-By the time I tested and successfully ran my 6 Block commutation code on my ESC V1 setup, I had found many issues with my current board, including:
+### Features: Issues with ESC_V1
+By the time I tested and successfully ran my 6 Block commutation code on my ESC V1 setup, I had found many issues with my current board.
 <!-- =========================== -->
 <details>
-<summary> <strong><em>List of problems: </em></strong> </summary>
+<summary> <strong><em>Short Falls of ESC V1: </em></strong> </summary>
 <!-- <summary> The issues presented in [Issues with ESC\_V1](#issues-with-esc_v1) were resolved in their corresponding bullets point below </summary> -->
 
 <ol>
@@ -234,31 +284,16 @@ By the time I tested and successfully ran my 6 Block commutation code on my ESC 
 </ol>
 </details>
 
-<!-- ===========================
-1. TVS Diodes: The TVS diode, as well as the MOSFETS, were simply intrinsically weak. I chose the TVS2200DRVR because it has the highest reverse standoff voltage while having a peak clamp at 28V, which was barely under the 30V drain-source maximum rating of the scrapped MOSFETs, but it could only stand up to 22V to 23V without activating all the time. I even burned a TVS diode once by setting the power bus voltage to 24V for a mere 5 seconds.
-       - As I figured out, motors like the REV Neo v1.1 (which the Spark Max was designed for) used less resistive windings and a larger diameter/cross--sectional area wire for their motor windings. As such, they attained larger currents in return for a lower turn density and bus voltage. 
-       - My motor had a relatively high winding resistance, but a higher turn density, so theoretically, if I had the same 
-2.  Size: The PCB, along with the side buck and buck-boost converter attachments, took up too much space. 
-3.  Ugly: The board was ugly
-4.  Spark Max idea: I was thinking about making a motor controller that looked like a Spark Max, and fund the idea very appealing. However, this PCB wasn't anything
-5.  Non-linear ADC: I learned how the ESP32 Analog to Digital Converter (ADC) wasn't perfect - the center of its linear range was at around 1.35V, instead of the 3.3V/2 = 1.65V that I assumed. That means that ESC V1 wasn't maximally utilizing the ADC, and achieving the most accurate signals
-   
-   - On another note, I used a shunt resistor of 25mΩ inline/ in series with the motor phases. At a stall current of 1A and with my CSA's gain of 50, the ESP32's ADC shunt voltage pins would experience voltage fluctuation of:
-     - gain* Voltage = gain* (Current * resistance) = 50 * ±1A *25mΩ = ±1.25V
-     - ⇒ 1.65V±1.25V = 1.4V to 2.9V
-   - However, if I were to use 12 Block commutation, where one phase supplies current and the other 2 sink it, the voltage fluctuation would be:
-     - gain* Voltage = gain* (Current * resistance) = 50 * ±4/3 A *25mΩ = ±1.66V
-     - ⇒ 1.65V±1.66V = 0.99V to 3.31V, which is most definitely in the non-linear range of the ADC
-6. Spain Potentiometer: The Spain potentiometer and the knob became very irritating to use for no reason -->
-
-As a result, I decided to make a new iteration of the motor controller: ***ESC_v2***
-<!-- 7. inser -->
+<br>
+<br>
+<br>
+<br>
 
 ## ESC V2
-Following a similar setup used in a Spark max controller, I stacked 2 4 layer boards and connected then with pin headers for signal connections.
-The top board is called Deck1, and the bottom board is Deck2. Both boards use JLCPCB's JLCO4161H-3313 stack up.
+I decided to make ***ESC_v2***, a new iteration of the motor controller, to improve from the first version.
+Following a similar setup used in a Spark max controller, I stacked two 4-layer boards with pin headers for signal connections. The top board is called Deck1, and the bottom board is Deck2. Both boards use JLCPCB's JLCO4161H-3313 stack up.
 
-### Layer Stack up
+### Features: Layer Stack up
 <img src="README_images/ESC_v1/jlc_3313_board.png" alt="JLCO4161H-3313 stack up Heights" height="400">
 
 $\color{cyan}\text{Deck1 stack up: Logic}$
@@ -282,6 +317,7 @@ $\color{cyan}\text{Deck1 stack up: Logic}$
   
 <img src="README_images/ESC_v2/deck1_top.png" alt="Deck1 PCB L1" height="500">
 <img src="README_images/ESC_v2/deck1_bottom.png" alt="Deck1 PCB L4" height="500">
+<br>
 
 $\color{cyan}\text{Deck2 stack up: Power and Current}$
 1. L1: High power circuitry
@@ -304,9 +340,9 @@ $\color{cyan}\text{Deck2 stack up: Power and Current}$
 <img src="README_images/ESC_v2/deck2_top.png" alt="Deck1 PCB L1" height="500">
 <img src="README_images/ESC_v2/deck2_bottom.png" alt="Deck1 PCB L4" height="500">
   
-### Resolving ESC V1 Issues in ESC V2
+### Features: Resolving ESC V1 Issues in ESC V2
 <details>
-<summary> <strong><em>V1 issues were resolved in their corresponding bullets point listed here </em></strong> </summary>
+<summary> <strong><em>V1 issues were resolved in their corresponding bullets point: </em></strong> </summary>
 <!-- <summary> The issues presented in [Issues with ESC\_V1](#issues-with-esc_v1) were resolved in their corresponding bullets point below </summary> -->
 
 <ol>
@@ -317,7 +353,7 @@ $\color{cyan}\text{Deck2 stack up: Power and Current}$
      <li> The complementary TVS diode was the CJSMBJ36A, which starts clamping at a 44V breakdown voltage, and clamps voltage spikes to 57.5V, well under the 60V V_ds maximum of the MOSFET. </li> 
      </ul>
 <li>Size: designed boards to be more dense and compact, utilizing more 0402 and 0603 compoenents instead 0805 or 0612. </li>
-<li>Ugly: Created onboard boost and buck converters , but using Integrated Circuit(IC) chips this time to reduce complexity. Fewer bulging wires man board more appealing.</li>
+<li>Ugly: Created onboard boost and buck converters , but using Integrated Circuit(IC) chips this time to reduce complexity. Fewer bulging wires made the board more appealing.</li>
 <li>Spark Max idea: designed boards to fit into a Spark-max like casing </li>
 <li>Non-linear ADC: Adjusted the reference voltage of the INA240A50 CSA to 1.35V, and accommodated the shunt resistor by lowering its resitance to 20mΩ instead. </li>
 <li>Spain Potentiometer: Replaced potentiometer with a temporary larger ands stronger one, and remove it later (because real Spark maxes don't have rotary knobs) </li>
@@ -325,22 +361,39 @@ $\color{cyan}\text{Deck2 stack up: Power and Current}$
 </ol>
 </details>
 
-Other things I tried out in V2
-1. No Split Ground Plane: in v1, L2 has a signal ground, while L3 had a power ground, both of which I shorted with a single jumper wire out of fear for contaminating signal current with return current.
-     - In V2, I learned to stitch both ground planes together with vias so that signal return current doesn't cross high power motor current, and I'm testing it out here.
-  
-2. DFM Check- I checked my PCB layout using JLCPCB's Design for Manufacturing (DFM) in V2, avoiding thin and weak solder mask bridges, tiny through holes technology (THT) holes, traces too close to exposed pads, and more
-3. USB differential pair - I was making USB2.0 adapters concurrently when designing the PCB, so I learned a lot about:
-   1. routing differential pair
-   2. why equal length matching help but isn't always strictly necessary
-   3. how and why faster signal rise times (and there) require tight differential pair length tolerances.
-   4.  Keeping signal traces adjacent to ground traces and planes, as well as thinking about displacement and return currents to allow USB 2.0 speeds.
-4. Using ESP32-S3 WROOM Chip instead of a development board
-5. Special QR Codes to this project's README.md page and another high tech link :>
-6. Pin towers - Using pin headers with corresponding adjacent ground Pin headers to send signals between boards.
-These are the 3D models of my CAD!
-<img src="README_images/ESC_v2/deck12_top_3d.png" alt="Deck1 PCB L1" height="500">
-<img src="README_images/ESC_v2/deck1_btm_3d.png" alt="Deck1 PCB L1" height="300"> <img src="README_images/ESC_v2/deck2_btm_3d.png" alt="Deck1 PCB L1" height="300">
+<!-- Other things I tried out in V2
+These are the 3D models of my CAD! -->
+
+<details>
+<summary> <strong><em> Other wiring and physical differences: </em></strong> </summary>
+
+  <ol>
+  <li>No Split Ground Plane: in v1, L2 has a signal ground, while L3 had a power ground, both of which I shorted with a single jumper wire out of fear for contaminating signal current with return current. </li>
+  <ul><li>In V2, I learned to stitch both ground planes together with vias so that signal return current doesn't cross high power motor current, and I'm testing it out here.
+  </li></ul>
+
+  <li> DFM Check- I checked my PCB layout using JLCPCB's Design for Manufacturing (DFM) in V2, avoiding thin and weak solder mask bridges, tiny through holes technology (THT) holes, traces too close to exposed pads, and more
+  </li>
+  <li> USB differential pair - I was making USB2.0 adapters concurrently when designing the PCB, so I learned a lot about:
+  <ul>
+    <li> routing differential pairs, sizing and spacing them using tools like JLCPCB's impedance calculator </li>
+    <li> why equal length matching help but isn't always strictly necessary. </li>
+    <li> how and why faster signal rise times (and there) require tight differential pair length tolerances. </li> 
+    <li> Keeping signal traces adjacent to ground traces and planes, as well as thinking about displacement and return currents to allow USB 2.0 speeds. </li> 
+  </ul>
+  </li>
+
+   <li> Using ESP32-S3 WROOM Chip instead of a development board for better baord integration and more placement control </li>
+    <li> Special QR Codes to this project's README.md page and another high tech link :> </li>
+  <li> Pin towers - Using pin headers with corresponding adjacent ground Pin headers to send signals between boards. </li>
+
+</ol>
+</details>
+These are the 3D models of my CAD:
+
+<img src="README_images/ESC_v2/deck12_top_3d.png" alt="Deck1 PCB L1" height="200">
+<img src="README_images/ESC_v2/deck1_btm_3d.png" alt="Deck1 PCB L1" height="200">
+ <img src="README_images/ESC_v2/deck2_btm_3d.png" alt="Deck1 PCB L1" height="200">
 
 ### MT6701 Breakout Board Upgrades!
 I also created breakout boards so I can transition from using the AS56000 encoders to the MT6701 encoder, which allows for faster polling via SPI in addition to I2C.

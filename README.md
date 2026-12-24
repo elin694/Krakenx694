@@ -72,7 +72,7 @@ Contains Java code I worked on to create a "mini oscilloscope" using Arduino or 
 I want to acknowledge these people
 - BWSI teaching Assistants (specifically Srikrishna for teaching MOSFET and Semiconductor theory)
 - My robotics freinds (shoutout Stuypulse) for being my main motivation
-- [Liong Ma](https://www.youtube.com/watch?v=X3_G4lo7YCs) for being an inspiration to start on this adventure
+- [Liong Ma](https://www.youtube.com/watch?v=X3_G4lo7YCs) and Henry Z. for being an inspiration to start on this adventure
 - ChatGPT, which I treated as a search engine to assist me in debugging code, introducing physics, electronics, and C++ concepts, and most importantly, referring me to external resources that I can trust, like YouTube videos by [Robert Ferranec](https://www.youtube.com/@RobertFeranec) or [Texas Instruments](https://www.youtube.com/@TexasInstruments)
 
 #

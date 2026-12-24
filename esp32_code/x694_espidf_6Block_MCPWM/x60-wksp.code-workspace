@@ -1,10 +1,10 @@
 {
 	"folders": [
 		{
-			"path": "."
+			"path": "../../../../Documents/PlatformIO/Projects/esp32-s3/x694_s3-espidf_Calibration"
 		},
 		{
-			"path": "../x694_espidf_MCPWM"
+			"path": "../../../../Documents/PlatformIO/Projects/espidf-i2c"
 		}
 	],
 	"settings": {}
